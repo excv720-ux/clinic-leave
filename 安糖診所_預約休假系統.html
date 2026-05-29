@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>安糖診所｜休假預約系統</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal: #0d9488;
+  --teal-light: #ccfbf1;
+  --teal-dark: #0f766e;
+  --coral: #f97316;
+  --coral-light: #ffedd5;
+  --red: #ef4444;
+  --red-light: #fee2e2;
+  --amber: #f59e0b;
+  --amber-light: #fef3c7;
+  --blue: #3b82f6;
+  --blue-light: #dbeafe;
+  --purple: #8b5cf6;
+  --purple-light: #ede9fe;
+  --ink: #1c1917;
+  --ink-muted: #78716c;
+  --stone: #f5f5f4;
+  --stone-mid: #e7e5e4;
+  --white: #ffffff;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 40px rgba(0,0,0,0.12);
+  --radius: 14px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans TC', sans-serif;
+  background: var(--stone);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+.header {
+  background: var(--ink);
+  color: var(--white);
+  padding: 0 32px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-md);
+}
+.header-left { display: flex; align-items: center; gap: 14px; }
+.header-logo {
+  width: 38px; height: 38px; background: var(--teal);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+}
+.header h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.15rem;
+  letter-spacing: 0.01em;
+}
+.header-sub { font-size: 0.72rem; color: #a8a29e; margin-top: 2px; }
+.header-date { font-size: 0.78rem; color: #a8a29e; }
+
+/* ── NAV TABS ── */
+.nav-tabs {
+  background: var(--white);
+  border-bottom: 1px solid var(--stone-mid);
+  display: flex;
+  padding: 0 32px;
+  gap: 2px;
+}
+.tab-btn {
+  padding: 14px 20px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tab-btn:hover { color: var(--teal); }
+.tab-btn.active { color: var(--teal); border-bottom-color: var(--teal); }
+
+/* ── MAIN ── */
+.main { max-width: 1100px; margin: 0 auto; padding: 28px 24px; }
+
+.section { display: none; }
+.section.active { display: block; }
+
+/* ── CARD ── */
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--stone-mid);
+  overflow: hidden;
+}
+.card-header {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--stone-mid);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-body { padding: 20px 22px; }
+
+/* ── LEGEND ── */
+.legend { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 0.75rem; color: var(--ink-muted); }
+.legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+/* ── CALENDAR ── */
+.cal-nav {
+  display: flex; align-items: center; gap: 12px;
+}
+.cal-nav-btn {
+  width: 32px; height: 32px;
+  background: var(--stone); border: 1px solid var(--stone-mid);
+  border-radius: 8px; cursor: pointer; font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.cal-nav-btn:hover { background: var(--teal-light); border-color: var(--teal); color: var(--teal); }
+.cal-month-label { font-weight: 700; font-size: 1rem; min-width: 110px; text-align: center; }
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  padding: 16px 22px 20px;
+}
+.cal-day-label {
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  padding: 6px 0;
+  letter-spacing: 0.05em;
+}
+.cal-day-label.sun { color: var(--red); }
+.cal-day-label.sat { color: var(--blue); }
+
+.cal-cell {
+  min-height: 90px;
+  border: 1px solid var(--stone-mid);
+  border-radius: 8px;
+  padding: 5px;
+  background: var(--white);
+  position: relative;
+  transition: box-shadow 0.15s;
+}
+.cal-cell:hover { box-shadow: var(--shadow-sm); }
+.cal-cell.other-month { background: var(--stone); opacity: 0.55; }
+.cal-cell.today {
+  border-color: var(--teal);
+  background: #f0fdfa;
+}
+.cal-cell.today .day-num { color: var(--teal); font-weight: 700; }
+.cal-cell.holiday { background: #fff7ed; }
+.cal-cell.closed { background: #f9fafb; }
+.cal-cell.sunday .day-num { color: var(--red); }
+.cal-cell.saturday .day-num { color: var(--blue); }
+.cal-cell.conflict { border-color: var(--red); background: #fff5f5; }
+
+.day-num {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1;
+}
+.day-holiday-name {
+  font-size: 0.58rem;
+  color: var(--coral);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.closed-label {
+  font-size: 0.58rem;
+  color: var(--ink-muted);
+  margin-top: 1px;
+}
+.conflict-badge {
+  position: absolute; top: 4px; right: 4px;
+  background: var(--red); color: white;
+  border-radius: 10px; font-size: 0.58rem; padding: 1px 5px;
+  font-weight: 600;
+}
+
+.leave-tag {
+  display: block;
+  font-size: 0.62rem;
+  padding: 2px 5px;
+  border-radius: 4px;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.leave-tag:hover { opacity: 0.8; }
+.tag-特休 { background: #d1fae5; color: #065f46; }
+.tag-事假 { background: var(--blue-light); color: #1e40af; }
+.tag-其他 { background: var(--amber-light); color: #92400e; }
+.tag-病假 { background: var(--purple-light); color: #5b21b6; }
+
+/* ── FORM ── */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+.form-group label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  margin-bottom: 5px;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--stone-mid);
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-family: 'Noto Sans TC', sans-serif;
+  color: var(--ink);
+  background: var(--white);
+  outline: none;
+  transition: border 0.2s, box-shadow 0.2s;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(13,148,136,0.1);
+}
+
+/* ── BUTTONS ── */
+.btn {
+  padding: 9px 20px;
+  border-radius: 8px;
+  border: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  font-family: 'Noto Sans TC', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-primary {
+  background: var(--teal);
+  color: white;
+}
+.btn-primary:hover { background: var(--teal-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(13,148,136,0.3); }
+.btn-secondary {
+  background: var(--stone);
+  color: var(--ink);
+  border: 1px solid var(--stone-mid);
+}
+.btn-secondary:hover { background: var(--stone-mid); }
+.btn-danger {
+  background: var(--red-light);
+  color: var(--red);
+}
+.btn-danger:hover { background: var(--red); color: white; }
+.btn-sm { padding: 5px 12px; font-size: 0.78rem; border-radius: 6px; }
+
+/* ── TABLE ── */
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.data-table th {
+  padding: 10px 14px; text-align: left;
+  color: var(--ink-muted); font-weight: 600; font-size: 0.75rem;
+  background: var(--stone); border-bottom: 1px solid var(--stone-mid);
+  letter-spacing: 0.04em;
+}
+.data-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--stone-mid);
+  vertical-align: middle;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: #f9fafb; }
+
+/* ── BADGE ── */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 0.72rem; font-weight: 600;
+}
+.badge-特休 { background: #d1fae5; color: #065f46; }
+.badge-事假 { background: var(--blue-light); color: #1e40af; }
+.badge-其他 { background: var(--amber-light); color: #92400e; }
+.badge-病假 { background: var(--purple-light); color: #5b21b6; }
+
+/* ── STAFF GRID ── */
+.staff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.staff-card {
+  border: 1px solid var(--stone-mid);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: box-shadow 0.15s;
+  background: var(--stone);
+}
+.staff-card:hover { box-shadow: var(--shadow-sm); }
+.staff-avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; font-weight: 600; color: white;
+  flex-shrink: 0;
+}
+.staff-info { flex: 1; min-width: 0; }
+.staff-name { font-weight: 600; font-size: 0.9rem; }
+.staff-role { font-size: 0.72rem; color: var(--ink-muted); margin-top: 2px; }
+.staff-actions { display: flex; gap: 4px; }
+
+/* ── STATS ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.stat-card {
+  background: var(--white);
+  border: 1px solid var(--stone-mid);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.stat-num { font-size: 1.6rem; font-weight: 700; color: var(--teal); line-height: 1; }
+.stat-label { font-size: 0.75rem; color: var(--ink-muted); margin-top: 4px; }
+
+/* ── HOLIDAY SECTION ── */
+.holiday-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+.holiday-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--stone-mid);
+  border-radius: 8px;
+  font-size: 0.82rem;
+  background: var(--stone);
+}
+.holiday-date { color: var(--ink-muted); font-size: 0.75rem; min-width: 80px; }
+.holiday-name { font-weight: 500; flex: 1; }
+.holiday-dot { width: 8px; height: 8px; background: var(--coral); border-radius: 50%; flex-shrink: 0; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 28px; right: 28px;
+  padding: 12px 20px; border-radius: 10px;
+  font-size: 0.85rem; font-weight: 500;
+  color: white; background: var(--teal);
+  box-shadow: var(--shadow-lg);
+  display: none; z-index: 9999;
+  animation: slideUp 0.3s ease;
+}
+.toast.error { background: var(--red); }
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  display: none; align-items: center; justify-content: center;
+  z-index: 200; padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--white); border-radius: var(--radius);
+  padding: 28px; max-width: 480px; width: 100%;
+  box-shadow: var(--shadow-lg);
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+.modal-title { font-size: 1rem; font-weight: 700; margin-bottom: 20px; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
+/* ── CLOSE BTN ── */
+.close-btn { background: none; border: none; cursor: pointer; font-size: 1.2rem; color: var(--ink-muted); }
+.close-btn:hover { color: var(--ink); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 680px) {
+  .main { padding: 16px 12px; }
+  .header { padding: 0 16px; }
+  .nav-tabs { padding: 0 12px; overflow-x: auto; }
+  .cal-grid { gap: 2px; padding: 10px 12px; }
+  .cal-cell { min-height: 60px; }
+  .leave-tag { font-size: 0.56rem; }
+}
+
+.section-gap { margin-top: 20px; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.text-muted { color: var(--ink-muted); font-size: 0.82rem; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="header-logo">🏥</div>
+    <div>
+      <h1>安糖診所 休假預約系統</h1>
+      <div class="header-sub">診所同仁專用</div>
+    </div>
+  </div>
+  <div class="header-date" id="header-date"></div>
+</header>
+
+<!-- NAV -->
+<nav class="nav-tabs">
+  <button class="tab-btn active" onclick="switchTab('calendar')">📅 月曆總覽</button>
+  <button class="tab-btn" onclick="switchTab('apply')">📝 申請休假</button>
+  <button class="tab-btn" onclick="switchTab('records')">📋 休假清單</button>
+  <button class="tab-btn" onclick="switchTab('staff')">👥 同仁管理</button>
+  <button class="tab-btn" onclick="switchTab('holidays')">🎌 假日設定</button>
+</nav>
+
+<main class="main">
+
+  <!-- ① 月曆總覽 -->
+  <section id="sec-calendar" class="section active">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📅 月曆總覽</div>
+        <div class="cal-nav">
+          <button class="cal-nav-btn" onclick="prevMonth()">‹</button>
+          <span class="cal-month-label" id="cal-month-label"></span>
+          <button class="cal-nav-btn" onclick="nextMonth()">›</button>
+        </div>
+      </div>
+      <div style="padding: 12px 22px 0;">
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#d1fae5;"></div>特休</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#dbeafe;"></div>事假</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#ede9fe;"></div>病假</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#fef3c7;"></div>其他</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#fff7ed;border:1px solid #fed7aa;"></div>國定假日</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#f9fafb;border:1px solid #e5e7eb;"></div>診所休診</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#fff5f5;border:1px solid #fca5a5;"></div>⚠ 人力衝突</div>
+        </div>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+  </section>
+
+  <!-- ② 申請休假 -->
+  <section id="sec-apply" class="section">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📝 申請休假</div>
+      </div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>同仁姓名 *</label>
+            <select id="apply-name">
+              <option value="">請選擇</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>假別 *</label>
+            <select id="apply-type">
+              <option value="特休">特休</option>
+              <option value="事假">事假</option>
+              <option value="病假">病假</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>開始日期 *</label>
+            <input type="date" id="apply-start">
+          </div>
+          <div class="form-group">
+            <label>結束日期 *</label>
+            <input type="date" id="apply-end">
+          </div>
+          <div class="form-group" style="grid-column: 1/-1;">
+            <label>備註</label>
+            <textarea id="apply-note" rows="2" placeholder="（選填）原因或備註說明"></textarea>
+          </div>
+        </div>
+
+        <!-- 衝突警示區 -->
+        <div id="conflict-warning" style="display:none; margin-top:16px; padding:12px 16px; background:var(--red-light); border-radius:8px; border-left:3px solid var(--red);">
+          <div style="font-size:0.82rem; font-weight:600; color:var(--red); margin-bottom:4px;">⚠ 以下日期已有其他同仁請假</div>
+          <div id="conflict-detail" style="font-size:0.78rem; color:#7f1d1d;"></div>
+        </div>
+
+        <div style="margin-top:18px; display:flex; gap:10px;">
+          <button class="btn btn-primary" onclick="checkConflictAndSubmit()">✓ 送出申請</button>
+          <button class="btn btn-secondary" onclick="clearApplyForm()">清除</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 衝突門檻設定 -->
+    <div class="card section-gap">
+      <div class="card-header">
+        <div class="card-title">⚙ 衝突門檻設定</div>
+      </div>
+      <div class="card-body">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span style="font-size:0.85rem;">同一天超過</span>
+          <input type="number" id="conflict-threshold" value="2" min="1" max="10"
+            style="width:60px; padding:6px 10px; border:1px solid var(--stone-mid); border-radius:8px; font-size:0.9rem; text-align:center;">
+          <span style="font-size:0.85rem;">人同時請假時，標記為衝突</span>
+          <button class="btn btn-secondary btn-sm" onclick="saveThreshold()">儲存</button>
+        </div>
+        <div class="text-muted" style="margin-top:8px;">目前設定：<span id="threshold-display">2</span> 人</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ 休假清單 -->
+  <section id="sec-records" class="section">
+    <div class="stats-row" id="stats-row"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📋 所有休假申請</div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="filter-name" onchange="renderRecords()" style="padding:6px 10px; border:1px solid var(--stone-mid); border-radius:7px; font-size:0.82rem;">
+            <option value="">全部同仁</option>
+          </select>
+          <select id="filter-type" onchange="renderRecords()" style="padding:6px 10px; border:1px solid var(--stone-mid); border-radius:7px; font-size:0.82rem;">
+            <option value="">全部假別</option>
+            <option value="特休">特休</option>
+            <option value="事假">事假</option>
+            <option value="病假">病假</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>姓名</th>
+              <th>假別</th>
+              <th>開始日期</th>
+              <th>結束日期</th>
+              <th>天數</th>
+              <th>備註</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="records-tbody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ 同仁管理 -->
+  <section id="sec-staff" class="section">
+    <div class="flex-between" style="margin-bottom:16px;">
+      <div class="card-title" style="font-size:1rem;">👥 同仁名單</div>
+      <button class="btn btn-primary btn-sm" onclick="openAddStaffModal()">＋ 新增同仁</button>
+    </div>
+    <div class="staff-grid" id="staff-grid"></div>
+  </section>
+
+  <!-- ⑤ 假日設定 -->
+  <section id="sec-holidays" class="section">
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header">
+        <div class="card-title">🔧 診所休診規則</div>
+      </div>
+      <div class="card-body">
+        <div style="display:flex; flex-wrap:wrap; gap:16px;">
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; cursor:pointer;">
+            <input type="checkbox" id="close-sunday" onchange="saveClinicRules()"> 週日休診
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; cursor:pointer;">
+            <input type="checkbox" id="close-saturday" onchange="saveClinicRules()"> 週六休診
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; cursor:pointer;">
+            <input type="checkbox" id="close-holiday" onchange="saveClinicRules()"> 國定假日休診
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header">
+        <div class="card-title">➕ 新增自訂休診日</div>
+      </div>
+      <div class="card-body">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+          <div class="form-group" style="flex:1; min-width:140px;">
+            <label>日期</label>
+            <input type="date" id="custom-close-date">
+          </div>
+          <div class="form-group" style="flex:2; min-width:160px;">
+            <label>說明</label>
+            <input type="text" id="custom-close-name" placeholder="例：院長出差、尾牙">
+          </div>
+          <button class="btn btn-secondary" onclick="addCustomClosed()">新增</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header">
+        <div class="card-title">🎌 台灣國定假日（2025–2026）</div>
+      </div>
+      <div class="card-body">
+        <div class="holiday-grid" id="holiday-list"></div>
+      </div>
+    </div>
+
+    <div class="card" id="custom-closed-card" style="display:none;">
+      <div class="card-header">
+        <div class="card-title">📌 自訂休診日</div>
+      </div>
+      <div class="card-body">
+        <div class="holiday-grid" id="custom-closed-list"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ── MODALS ── -->
+
+<!-- Add Staff Modal -->
+<div class="modal-overlay" id="modal-staff">
+  <div class="modal">
+    <div class="modal-title">＋ 新增同仁</div>
+    <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+      <div class="form-group">
+        <label>姓名 *</label>
+        <input type="text" id="new-staff-name" placeholder="王小明">
+      </div>
+      <div class="form-group">
+        <label>職稱</label>
+        <input type="text" id="new-staff-role" placeholder="護理師">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-staff')">取消</button>
+      <button class="btn btn-primary" onclick="addStaff()">新增</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Staff Modal -->
+<div class="modal-overlay" id="modal-edit-staff">
+  <div class="modal">
+    <div class="modal-title">✏ 編輯同仁</div>
+    <input type="hidden" id="edit-staff-id">
+    <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+      <div class="form-group">
+        <label>姓名 *</label>
+        <input type="text" id="edit-staff-name">
+      </div>
+      <div class="form-group">
+        <label>職稱</label>
+        <input type="text" id="edit-staff-role">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-staff')">取消</button>
+      <button class="btn btn-primary" onclick="saveEditStaff()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal">
+    <div class="modal-title">⚠ 確認刪除</div>
+    <div id="confirm-msg" style="font-size:0.88rem; color:var(--ink-muted);"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-confirm')">取消</button>
+      <button class="btn btn-danger" id="confirm-ok-btn">確認刪除</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// ★ 部署後把你的 GAS Web App 網址貼在這裡
+const API_URL = 'https://script.google.com/macros/s/AKfycbxDnYJuZ9nvTDwfM57lHOfRa1mILSQmfxOkSlpFxL537UA2N944EMqDo3Gz2Y4x4ECZ/exec'; // 例如 https://script.google.com/macros/s/XXXX/exec
+
+// ═══════════════════════════════════════════
+// STATE
+let staffList = [];
+let leaveList = [];
+let conflictThreshold = 2;
+let clinicRules = { sunday: true, saturday: false, holiday: true };
+let customClosed = []; // [{date, name}]
+let curYear, curMonth;
+let _loading = false;
+
+// ── API Helper ──────────────────────────────
+async function apiGet(action) {
+  const res = await fetch(`${API_URL}?action=${action}`, { cache: 'no-store' });
+  return res.json();
+}
+async function apiPost(body) {
+  // GAS 不支援 CORS preflight，改用 no-cors 會讀不到 response
+  // 用 fetch mode=cors + redirect follow
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+  return res.json();
+}
+
+// ── Loading Overlay ──────────────────────────
+function showLoading(msg = '載入中…') {
+  let el = document.getElementById('loading-overlay');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'loading-overlay';
+    el.style.cssText = `
+      position:fixed;inset:0;background:rgba(255,255,255,0.7);
+      display:flex;align-items:center;justify-content:center;
+      z-index:9000;font-size:0.95rem;color:var(--teal);font-weight:600;
+      backdrop-filter:blur(2px);
+    `;
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.display = 'flex';
+}
+function hideLoading() {
+  const el = document.getElementById('loading-overlay');
+  if (el) el.style.display = 'none';
+}
+
+// ═══════════════════════════════════════════
+// 台灣國定假日 2025–2026
+const TW_HOLIDAYS = [
+  // 2025
+  {date:'2025-01-01', name:'元旦'},
+  {date:'2025-01-27', name:'春節'},
+  {date:'2025-01-28', name:'春節'},
+  {date:'2025-01-29', name:'春節'},
+  {date:'2025-01-30', name:'春節'},
+  {date:'2025-01-31', name:'春節'},
+  {date:'2025-02-28', name:'和平紀念日'},
+  {date:'2025-04-03', name:'兒童節補假'},
+  {date:'2025-04-04', name:'清明節/兒童節'},
+  {date:'2025-05-01', name:'勞動節'},
+  {date:'2025-05-30', name:'端午節'},
+  {date:'2025-07-04', name:'補假'},
+  {date:'2025-10-06', name:'中秋節'},
+  {date:'2025-10-10', name:'國慶日'},
+  // 2026
+  {date:'2026-01-01', name:'元旦'},
+  {date:'2026-01-26', name:'春節'},
+  {date:'2026-01-27', name:'春節'},
+  {date:'2026-01-28', name:'春節'},
+  {date:'2026-01-29', name:'春節'},
+  {date:'2026-01-30', name:'春節'},
+  {date:'2026-02-28', name:'和平紀念日'},
+  {date:'2026-04-03', name:'兒童節補假'},
+  {date:'2026-04-04', name:'清明節/兒童節'},
+  {date:'2026-05-01', name:'勞動節'},
+  {date:'2026-06-19', name:'端午節'},
+  {date:'2026-09-25', name:'中秋節'},
+  {date:'2026-10-09', name:'國慶補假'},
+  {date:'2026-10-10', name:'國慶日'},
+];
+
+// ═══════════════════════════════════════════
+// 頭部日期
+function initHeader() {
+  const now = new Date();
+  document.getElementById('header-date').textContent =
+    now.toLocaleDateString('zh-TW', { year:'numeric', month:'long', day:'numeric', weekday:'short' });
+}
+
+// ═══════════════════════════════════════════
+// DATA LOAD / SAVE  (API mode, fallback to localStorage)
+const USE_API = () => !!API_URL;
+
+async function loadAll() {
+  showLoading('讀取資料中…');
+  try {
+    if (USE_API()) {
+      const [sRes, lRes, setRes] = await Promise.all([
+        apiGet('getStaff'),
+        apiGet('getLeaves'),
+        apiGet('getSettings'),
+      ]);
+      if (sRes.success) {
+        staffList = sRes.data.map(r => ({
+          id: r['員工ID'], name: r['姓名'], role: r['職稱'], color: r['顏色'] || '#0d9488'
+        }));
+      }
+      if (lRes.success) {
+        leaveList = lRes.data.map(r => ({
+          id: r['申請ID'], name: r['姓名'], leaveType: r['假別'],
+          startDate: r['開始日期'], endDate: r['結束日期'], note: r['備註'] || ''
+        }));
+      }
+      if (setRes.success && setRes.data) {
+        const d = setRes.data;
+        if (d.threshold) conflictThreshold = parseInt(d.threshold) || 2;
+        if (d.clinicRules) clinicRules = d.clinicRules;
+        if (d.customClosed) customClosed = d.customClosed;
+      }
+    } else {
+      // localStorage fallback
+      try {
+        const s = localStorage.getItem('clinic_staff');
+        if (s) staffList = JSON.parse(s);
+        const l = localStorage.getItem('clinic_leaves');
+        if (l) leaveList = JSON.parse(l);
+        const t = localStorage.getItem('clinic_threshold');
+        if (t) conflictThreshold = parseInt(t);
+        const r = localStorage.getItem('clinic_rules');
+        if (r) clinicRules = JSON.parse(r);
+        const c = localStorage.getItem('clinic_custom_closed');
+        if (c) customClosed = JSON.parse(c);
+      } catch(e) {}
+      if (staffList.length === 0) {
+        staffList = [
+          { id:'s1', name:'陳醫師', role:'醫師', color:'#0d9488' },
+          { id:'s2', name:'翁韻潔', role:'營養師', color:'#8b5cf6' },
+          { id:'s3', name:'沈青蓉', role:'護理師', color:'#f97316' },
+        ];
+        await saveStaffLocal();
+      }
+    }
+  } catch(e) {
+    showToast('⚠ 資料載入失敗：' + e.message, true);
+  } finally {
+    hideLoading();
+  }
+}
+
+// ── SAVE LEAVES ────────────────────────────
+function saveStaffLocal() { localStorage.setItem('clinic_staff', JSON.stringify(staffList)); }
+function saveLeavesLocal() { localStorage.setItem('clinic_leaves', JSON.stringify(leaveList)); }
+
+async function saveSettings() {
+  const settings = { threshold: conflictThreshold, clinicRules, customClosed };
+  if (USE_API()) {
+    try { await apiPost({ action: 'saveSettings', settings }); } catch(e) {}
+  } else {
+    localStorage.setItem('clinic_threshold', conflictThreshold);
+    localStorage.setItem('clinic_rules', JSON.stringify(clinicRules));
+    localStorage.setItem('clinic_custom_closed', JSON.stringify(customClosed));
+  }
+}
+
+async function saveThreshold() {
+  conflictThreshold = parseInt(document.getElementById('conflict-threshold').value) || 2;
+  document.getElementById('threshold-display').textContent = conflictThreshold;
+  await saveSettings();
+  renderCalendar();
+  showToast(`衝突門檻設為 ${conflictThreshold} 人`);
+}
+
+async function saveClinicRules() {
+  clinicRules.sunday = document.getElementById('close-sunday').checked;
+  clinicRules.saturday = document.getElementById('close-saturday').checked;
+  clinicRules.holiday = document.getElementById('close-holiday').checked;
+  await saveSettings();
+  renderCalendar();
+  showToast('休診規則已儲存');
+}
+
+// ═══════════════════════════════════════════
+// TAB
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + tab).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (tab === 'calendar') renderCalendar();
+  if (tab === 'records') renderRecords();
+  if (tab === 'staff') renderStaff();
+  if (tab === 'holidays') renderHolidays();
+  if (tab === 'apply') populateApplyNames();
+}
+
+// ═══════════════════════════════════════════
+// HELPERS
+function isoDate(d) {
+  if (!d) return '';
+  if (d instanceof Date) return d.toISOString().split('T')[0];
+  return String(d).substring(0, 10);
+}
+function daysBetween(start, end) {
+  const s = new Date(start), e = new Date(end);
+  return Math.round((e - s) / 86400000) + 1;
+}
+function isHoliday(dateStr) {
+  return TW_HOLIDAYS.some(h => h.date === dateStr);
+}
+function getHolidayName(dateStr) {
+  const h = TW_HOLIDAYS.find(h => h.date === dateStr);
+  return h ? h.name : null;
+}
+function isCustomClosed(dateStr) {
+  return customClosed.some(c => c.date === dateStr);
+}
+function getCustomClosedName(dateStr) {
+  const c = customClosed.find(c => c.date === dateStr);
+  return c ? c.name : null;
+}
+function isClinicClosed(dateStr) {
+  const d = new Date(dateStr);
+  const dow = d.getDay();
+  if (clinicRules.sunday && dow === 0) return true;
+  if (clinicRules.saturday && dow === 6) return true;
+  if (clinicRules.holiday && isHoliday(dateStr)) return true;
+  if (isCustomClosed(dateStr)) return true;
+  return false;
+}
+function randomColor(seed) {
+  const colors = ['#0d9488','#8b5cf6','#f97316','#3b82f6','#ef4444','#10b981','#f59e0b','#ec4899','#6366f1'];
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h += seed.charCodeAt(i);
+  return colors[h % colors.length];
+}
+function getLeavesOnDate(dateStr) {
+  return leaveList.filter(l => {
+    const s = isoDate(l.startDate), e = isoDate(l.endDate);
+    return dateStr >= s && dateStr <= e;
+  });
+}
+
+// ═══════════════════════════════════════════
+// CALENDAR
+function prevMonth() { curMonth--; if (curMonth < 0) { curMonth = 11; curYear--; } renderCalendar(); }
+function nextMonth() { curMonth++; if (curMonth > 11) { curMonth = 0; curYear++; } renderCalendar(); }
+
+function renderCalendar() {
+  const grid = document.getElementById('cal-grid');
+  const label = document.getElementById('cal-month-label');
+  label.textContent = `${curYear} 年 ${curMonth + 1} 月`;
+
+  const dLabels = ['日','一','二','三','四','五','六'];
+  let html = dLabels.map((l,i) =>
+    `<div class="cal-day-label ${i===0?'sun':i===6?'sat':''}">${l}</div>`
+  ).join('');
+
+  const firstDay = new Date(curYear, curMonth, 1).getDay();
+  const daysInMonth = new Date(curYear, curMonth + 1, 0).getDate();
+  const prevDays = new Date(curYear, curMonth, 0).getDate();
+  const todayStr = new Date().toISOString().split('T')[0];
+
+  // 補上個月
+  for (let i = firstDay - 1; i >= 0; i--) {
+    html += `<div class="cal-cell other-month"><div class="day-num">${prevDays - i}</div></div>`;
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${curYear}-${String(curMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dow = new Date(curYear, curMonth, d).getDay();
+    const dayLeaves = getLeavesOnDate(dateStr);
+    const closed = isClinicClosed(dateStr);
+    const holidayName = getHolidayName(dateStr);
+    const customName = getCustomClosedName(dateStr);
+    const isConflict = !closed && dayLeaves.length >= conflictThreshold;
+    const isToday = dateStr === todayStr;
+
+    let cls = 'cal-cell';
+    if (isToday) cls += ' today';
+    else if (isConflict) cls += ' conflict';
+    else if (holidayName && clinicRules.holiday) cls += ' holiday';
+    else if (closed) cls += ' closed';
+    if (dow === 0) cls += ' sunday';
+    if (dow === 6) cls += ' saturday';
+
+    let extra = '';
+    if (holidayName) extra += `<div class="day-holiday-name">🎌${holidayName}</div>`;
+    if (!holidayName && customName) extra += `<div class="day-holiday-name" style="color:var(--purple);">📌${customName}</div>`;
+    if (!holidayName && !customName && closed) extra += `<div class="closed-label">休診</div>`;
+
+    let tags = dayLeaves.map(l => {
+      const staff = staffList.find(s => s.name === l.name) || {};
+      return `<span class="leave-tag tag-${l.leaveType}" title="${l.name} ${l.leaveType}（${l.note||''}）">${l.name}</span>`;
+    }).join('');
+
+    html += `<div class="${cls}">
+      <div class="day-num">${d}</div>
+      ${extra}
+      ${isConflict ? `<span class="conflict-badge">⚠${dayLeaves.length}人</span>` : ''}
+      ${tags}
+    </div>`;
+  }
+
+  // 補下個月
+  const total = firstDay + daysInMonth;
+  const remaining = total % 7 === 0 ? 0 : 7 - (total % 7);
+  for (let d = 1; d <= remaining; d++) {
+    html += `<div class="cal-cell other-month"><div class="day-num">${d}</div></div>`;
+  }
+
+  grid.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════
+// APPLY LEAVE
+function populateApplyNames() {
+  const sel = document.getElementById('apply-name');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">請選擇同仁</option>';
+  staffList.forEach(s => {
+    const o = document.createElement('option');
+    o.value = s.name; o.textContent = s.name;
+    sel.appendChild(o);
+  });
+  if (cur) sel.value = cur;
+}
+
+function clearApplyForm() {
+  document.getElementById('apply-name').value = '';
+  document.getElementById('apply-type').value = '特休';
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('apply-start').value = today;
+  document.getElementById('apply-end').value = today;
+  document.getElementById('apply-note').value = '';
+  document.getElementById('conflict-warning').style.display = 'none';
+}
+
+function checkConflictAndSubmit() {
+  const name = document.getElementById('apply-name').value;
+  const leaveType = document.getElementById('apply-type').value;
+  const startDate = document.getElementById('apply-start').value;
+  const endDate = document.getElementById('apply-end').value;
+  const note = document.getElementById('apply-note').value;
+
+  if (!name) { showToast('請選擇同仁姓名', true); return; }
+  if (!startDate || !endDate) { showToast('請選擇日期', true); return; }
+  if (startDate > endDate) { showToast('結束日期不能早於開始日期', true); return; }
+
+  // 找出衝突日期
+  const conflicts = [];
+  let cur = new Date(startDate);
+  const end = new Date(endDate);
+  while (cur <= end) {
+    const ds = cur.toISOString().split('T')[0];
+    const dayLeaves = getLeavesOnDate(ds);
+    if (dayLeaves.length >= conflictThreshold) {
+      const names = dayLeaves.map(l => l.name).join('、');
+      conflicts.push(`${ds}（已有：${names}）`);
+    }
+    cur.setDate(cur.getDate() + 1);
+  }
+
+  if (conflicts.length > 0) {
+    document.getElementById('conflict-warning').style.display = 'block';
+    document.getElementById('conflict-detail').innerHTML = conflicts.join('<br>');
+  } else {
+    document.getElementById('conflict-warning').style.display = 'none';
+  }
+
+  submitLeave(name, leaveType, startDate, endDate, note);
+}
+
+async function submitLeave(name, leaveType, startDate, endDate, note) {
+  showLoading('送出申請中…');
+  try {
+    if (USE_API()) {
+      const res = await apiPost({ action: 'addLeave', name, leaveType, startDate, endDate, note: note || '' });
+      if (!res.success) { showToast('送出失敗：' + (res.error || ''), true); return; }
+      // 重新載入確保同步
+      const lRes = await apiGet('getLeaves');
+      if (lRes.success) {
+        leaveList = lRes.data.map(r => ({
+          id: r['申請ID'], name: r['姓名'], leaveType: r['假別'],
+          startDate: r['開始日期'], endDate: r['結束日期'], note: r['備註'] || ''
+        }));
+      }
+    } else {
+      const id = 'L' + Date.now();
+      leaveList.push({ id, name, leaveType, startDate, endDate, note: note || '' });
+      saveLeavesLocal();
+    }
+    renderCalendar();
+    renderRecords();
+    showToast(`✓ ${name} ${leaveType}申請已送出`);
+    clearApplyForm();
+    switchTabDirect('calendar');
+  } catch(e) {
+    showToast('送出失敗：' + e.message, true);
+  } finally {
+    hideLoading();
+  }
+}
+
+function switchTabDirect(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + tab).classList.add('active');
+  document.querySelectorAll('.tab-btn')[0].classList.add('active'); // calendar is first
+}
+
+// ═══════════════════════════════════════════
+// RECORDS
+function renderRecords() {
+  // 統計
+  const statsRow = document.getElementById('stats-row');
+  const total = leaveList.length;
+  const thisMonth = leaveList.filter(l => {
+    const s = isoDate(l.startDate);
+    const now = new Date();
+    return s.startsWith(`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`);
+  }).length;
+  const typeCount = {};
+  leaveList.forEach(l => { typeCount[l.leaveType] = (typeCount[l.leaveType]||0) + 1; });
+  statsRow.innerHTML = `
+    <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">總申請筆數</div></div>
+    <div class="stat-card"><div class="stat-num">${thisMonth}</div><div class="stat-label">本月申請</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#065f46">${typeCount['特休']||0}</div><div class="stat-label">特休</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#1e40af">${typeCount['事假']||0}</div><div class="stat-label">事假</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#5b21b6">${typeCount['病假']||0}</div><div class="stat-label">病假</div></div>
+  `;
+
+  // 篩選器同仁選項
+  const filterName = document.getElementById('filter-name');
+  const cur = filterName.value;
+  filterName.innerHTML = '<option value="">全部同仁</option>';
+  staffList.forEach(s => {
+    const o = document.createElement('option');
+    o.value = s.name; o.textContent = s.name;
+    filterName.appendChild(o);
+  });
+  filterName.value = cur;
+
+  const nameFilter = document.getElementById('filter-name').value;
+  const typeFilter = document.getElementById('filter-type').value;
+
+  let filtered = [...leaveList];
+  if (nameFilter) filtered = filtered.filter(l => l.name === nameFilter);
+  if (typeFilter) filtered = filtered.filter(l => l.leaveType === typeFilter);
+  filtered.sort((a, b) => isoDate(b.startDate).localeCompare(isoDate(a.startDate)));
+
+  const tbody = document.getElementById('records-tbody');
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--ink-muted);padding:28px;">尚無紀錄</td></tr>';
+    return;
+  }
+  tbody.innerHTML = filtered.map(l => {
+    const days = daysBetween(l.startDate, l.endDate);
+    return `<tr>
+      <td><strong>${l.name}</strong></td>
+      <td><span class="badge badge-${l.leaveType}">${l.leaveType}</span></td>
+      <td>${isoDate(l.startDate)}</td>
+      <td>${isoDate(l.endDate)}</td>
+      <td>${days} 天</td>
+      <td style="color:var(--ink-muted); font-size:0.8rem;">${l.note||'—'}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="confirmDeleteLeave('${l.id}')">刪除</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function confirmDeleteLeave(id) {
+  const leave = leaveList.find(l => l.id === id);
+  if (!leave) return;
+  document.getElementById('confirm-msg').textContent =
+    `確定要刪除「${leave.name} ${leave.leaveType}（${isoDate(leave.startDate)}～${isoDate(leave.endDate)}）」？`;
+  document.getElementById('confirm-ok-btn').onclick = async () => {
+    closeModal('modal-confirm');
+    showLoading('刪除中…');
+    try {
+      if (USE_API()) {
+        const res = await apiPost({ action: 'deleteLeave', id });
+        if (!res.success) { showToast('刪除失敗：' + (res.error || ''), true); return; }
+        leaveList = leaveList.filter(l => l.id !== id);
+      } else {
+        leaveList = leaveList.filter(l => l.id !== id);
+        saveLeavesLocal();
+      }
+      renderRecords();
+      renderCalendar();
+      showToast('已刪除');
+    } catch(e) {
+      showToast('刪除失敗：' + e.message, true);
+    } finally {
+      hideLoading();
+    }
+  };
+  openModal('modal-confirm');
+}
+
+// ═══════════════════════════════════════════
+// STAFF
+function renderStaff() {
+  const grid = document.getElementById('staff-grid');
+  if (staffList.length === 0) {
+    grid.innerHTML = '<div style="color:var(--ink-muted); font-size:0.85rem; grid-column:1/-1;">尚無同仁，請新增。</div>';
+    return;
+  }
+  grid.innerHTML = staffList.map(s => `
+    <div class="staff-card">
+      <div class="staff-avatar" style="background:${s.color||'#0d9488'};">
+        ${s.name.charAt(0)}
+      </div>
+      <div class="staff-info">
+        <div class="staff-name">${s.name}</div>
+        <div class="staff-role">${s.role||'（未設定職稱）'}</div>
+      </div>
+      <div class="staff-actions">
+        <button class="btn btn-secondary btn-sm" onclick="openEditStaffModal('${s.id}')">✏</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmDeleteStaff('${s.id}')">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openAddStaffModal() { openModal('modal-staff'); }
+
+async function addStaff() {
+  const name = document.getElementById('new-staff-name').value.trim();
+  const role = document.getElementById('new-staff-role').value.trim();
+  if (!name) { showToast('請輸入姓名', true); return; }
+  if (staffList.some(s => s.name === name)) { showToast('同仁已存在', true); return; }
+  const color = randomColor(name);
+  closeModal('modal-staff');
+  showLoading('新增同仁中…');
+  try {
+    if (USE_API()) {
+      const res = await apiPost({ action: 'addStaff', name, role, color });
+      if (!res.success) { showToast('新增失敗：' + (res.error || ''), true); return; }
+      staffList.push({ id: res.id, name, role, color });
+    } else {
+      staffList.push({ id: 'S' + Date.now(), name, role, color });
+      saveStaffLocal();
+    }
+    renderStaff();
+    populateApplyNames();
+    document.getElementById('new-staff-name').value = '';
+    document.getElementById('new-staff-role').value = '';
+    showToast(`✓ 已新增同仁：${name}`);
+  } catch(e) {
+    showToast('新增失敗：' + e.message, true);
+  } finally {
+    hideLoading();
+  }
+}
+
+function openEditStaffModal(id) {
+  const s = staffList.find(s => s.id === id);
+  if (!s) return;
+  document.getElementById('edit-staff-id').value = id;
+  document.getElementById('edit-staff-name').value = s.name;
+  document.getElementById('edit-staff-role').value = s.role || '';
+  openModal('modal-edit-staff');
+}
+
+async function saveEditStaff() {
+  const id = document.getElementById('edit-staff-id').value;
+  const name = document.getElementById('edit-staff-name').value.trim();
+  const role = document.getElementById('edit-staff-role').value.trim();
+  if (!name) { showToast('請輸入姓名', true); return; }
+  const idx = staffList.findIndex(s => s.id === id);
+  if (idx < 0) return;
+  const oldName = staffList[idx].name;
+  closeModal('modal-edit-staff');
+  showLoading('儲存中…');
+  try {
+    if (USE_API()) {
+      const res = await apiPost({ action: 'updateStaff', id, name, role, oldName });
+      if (!res.success) { showToast('更新失敗：' + (res.error || ''), true); return; }
+    }
+    staffList[idx].name = name;
+    staffList[idx].role = role;
+    leaveList.forEach(l => { if (l.name === oldName) l.name = name; });
+    if (!USE_API()) { saveStaffLocal(); saveLeavesLocal(); }
+    renderStaff();
+    populateApplyNames();
+    showToast(`✓ 已更新：${name}`);
+  } catch(e) {
+    showToast('更新失敗：' + e.message, true);
+  } finally {
+    hideLoading();
+  }
+}
+
+function confirmDeleteStaff(id) {
+  const s = staffList.find(s => s.id === id);
+  if (!s) return;
+  document.getElementById('confirm-msg').textContent = `確定要刪除同仁「${s.name}」？相關休假紀錄不會一起刪除。`;
+  document.getElementById('confirm-ok-btn').onclick = async () => {
+    closeModal('modal-confirm');
+    showLoading('刪除中…');
+    try {
+      if (USE_API()) {
+        const res = await apiPost({ action: 'deleteStaff', id });
+        if (!res.success) { showToast('刪除失敗：' + (res.error || ''), true); return; }
+      }
+      staffList = staffList.filter(s => s.id !== id);
+      if (!USE_API()) saveStaffLocal();
+      renderStaff();
+      populateApplyNames();
+      showToast(`已刪除同仁：${s.name}`);
+    } catch(e) {
+      showToast('刪除失敗：' + e.message, true);
+    } finally {
+      hideLoading();
+    }
+  };
+  openModal('modal-confirm');
+}
+
+// ═══════════════════════════════════════════
+// HOLIDAYS
+function renderHolidays() {
+  // 規則 checkbox
+  document.getElementById('close-sunday').checked = clinicRules.sunday;
+  document.getElementById('close-saturday').checked = clinicRules.saturday;
+  document.getElementById('close-holiday').checked = clinicRules.holiday;
+  document.getElementById('conflict-threshold').value = conflictThreshold;
+  document.getElementById('threshold-display').textContent = conflictThreshold;
+
+  // 國定假日
+  const list = document.getElementById('holiday-list');
+  list.innerHTML = TW_HOLIDAYS.map(h => `
+    <div class="holiday-item">
+      <div class="holiday-dot"></div>
+      <div class="holiday-date">${h.date}</div>
+      <div class="holiday-name">${h.name}</div>
+    </div>
+  `).join('');
+
+  // 自訂休診
+  renderCustomClosed();
+}
+
+async function addCustomClosed() {
+  const date = document.getElementById('custom-close-date').value;
+  const name = document.getElementById('custom-close-name').value.trim() || '休診';
+  if (!date) { showToast('請選擇日期', true); return; }
+  if (customClosed.some(c => c.date === date)) { showToast('此日期已設定', true); return; }
+  customClosed.push({ date, name });
+  customClosed.sort((a, b) => a.date.localeCompare(b.date));
+  await saveSettings();
+  renderCustomClosed();
+  renderCalendar();
+  document.getElementById('custom-close-date').value = '';
+  document.getElementById('custom-close-name').value = '';
+  showToast(`✓ 已新增休診日：${date}`);
+}
+
+async function removeCustomClosed(date) {
+  customClosed = customClosed.filter(c => c.date !== date);
+  await saveSettings();
+  renderCustomClosed();
+  renderCalendar();
+  showToast('已移除自訂休診日');
+}
+
+function renderCustomClosed() {
+  const card = document.getElementById('custom-closed-card');
+  const list = document.getElementById('custom-closed-list');
+  if (customClosed.length === 0) {
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = 'block';
+  list.innerHTML = customClosed.map(c => `
+    <div class="holiday-item">
+      <div class="holiday-dot" style="background:var(--purple);"></div>
+      <div class="holiday-date">${c.date}</div>
+      <div class="holiday-name">${c.name}</div>
+      <button class="btn btn-danger btn-sm" onclick="removeCustomClosed('${c.date}')">✕</button>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════
+// MODAL
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ═══════════════════════════════════════════
+// TOAST
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isError ? ' error' : '');
+  t.style.display = 'block';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.style.display = 'none', 3200);
+}
+
+// ═══════════════════════════════════════════
+// INIT
+window.addEventListener('load', async () => {
+  const now = new Date();
+  curYear = now.getFullYear();
+  curMonth = now.getMonth();
+  const today = now.toISOString().split('T')[0];
+  document.getElementById('apply-start').value = today;
+  document.getElementById('apply-end').value = today;
+
+  initHeader();
+
+  if (!API_URL) {
+    // 沒填 API_URL → 顯示提示 banner
+    const banner = document.createElement('div');
+    banner.style.cssText = 'background:#fef3c7;border-bottom:2px solid #f59e0b;padding:10px 24px;font-size:0.82rem;color:#92400e;display:flex;align-items:center;gap:8px;';
+    banner.innerHTML = '⚠ 尚未設定 API_URL，目前為 <strong>本機模式</strong>（資料僅存在此瀏覽器）。請依說明填入 Google Apps Script 網址後重新整理。';
+    document.querySelector('.nav-tabs').after(banner);
+  }
+
+  await loadAll();
+  populateApplyNames();
+  renderCalendar();
+  renderHolidays();
+});
+
+</script>
+</body>
+</html>
